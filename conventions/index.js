@@ -41,6 +41,7 @@ export const ROUTE_FILES = [
   'error',
   'forbidden',
   'global-error',
+  'global-not-found',
   'icon',
   'layout',
   'loading',

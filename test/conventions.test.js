@@ -188,7 +188,7 @@ test('checkFeatures reads the tree with the shared taxonomy and the extras', () 
 
 test('checkAppRoutes allows the App Router files and the extras', () => {
   const cwd = process.cwd();
-  process.chdir(tree(['app/page.tsx', 'app/(shop)/cart/layout.tsx', 'app/feed.xml/route.ts', 'app/cart/helpers.ts', 'app/llms.txt.ts']));
+  process.chdir(tree(['app/page.tsx', 'app/global-not-found.tsx', 'app/(shop)/cart/layout.tsx', 'app/feed.xml/route.ts', 'app/cart/helpers.ts', 'app/llms.txt.ts']));
   try {
     const violations = checkAppRoutes({ dir: 'app', extraFiles: ['llms'] });
     assert.deepEqual(
