@@ -25,7 +25,9 @@ import { createBeforeSend } from '@anstapol/foundation/posthog';
 const posthog = new PostHog(key, { before_send: createBeforeSend() });
 ```
 
-Both SDKs also take an array, so a project that needs its own `before_send` passes `[createBeforeSend(), mine]`.
+posthog-react-native takes the same `before_send` option.
+
+Each SDK also takes an array, so a project that needs its own `before_send` passes `[createBeforeSend(), mine]`.
 
 Install the package as a dependency, not a dev dependency, because the app ships this code:
 
