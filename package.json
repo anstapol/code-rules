@@ -1,11 +1,15 @@
 {
   "name": "@anstapol/playbook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "The playbook of my business projects: strict Biome and TypeScript config with grit rules, and the PostHog exception filter.",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
+    "./conventions": {
+      "types": "./conventions/index.d.ts",
+      "default": "./conventions/index.js"
+    },
     "./expo-app": "./expo-app.json",
     "./next-monorepo": "./next-monorepo.json",
     "./next-site": "./next-site.json",
@@ -14,10 +18,11 @@
       "default": "./posthog/index.js"
     },
     "./rules/*": "./rules/*",
-    "./tsconfig/strict.json": "./tsconfig/strict.json",
+    "./tsconfig/*": "./tsconfig/*",
     "./typescript": "./typescript.json"
   },
   "files": [
+    "conventions",
     "docs",
     "expo-app.json",
     "next-monorepo.json",
@@ -29,7 +34,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test test/posthog.test.js && node test/run.js"
+    "test": "node --test test/posthog.test.js test/conventions.test.js && node test/run.js"
   },
   "peerDependencies": {
     "@biomejs/biome": "2.6.8"

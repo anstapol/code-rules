@@ -46,6 +46,24 @@ The paths below are the exact patterns the rules match. `features/**` matches a 
 
 The database client is any of `@prisma/client`, `drizzle-orm`, `expo-sqlite`, their subpaths, or an `@<scope>/database/client` import. Only `helpers` and `tools` ban it, so it may be imported anywhere else.
 
+## Folder layout
+
+Biome checks what each file contains. `@anstapol/playbook/conventions` checks where files sit: a feature root holds only role files, and a folder in a feature is a role folder. Run it from a test in each workspace:
+
+```ts
+import { checkAppRoutes, checkFeatures, formatViolations } from '@anstapol/playbook/conventions';
+
+test('features follow the taxonomy', () => {
+  expect(formatViolations(checkFeatures({ dir: 'features' }))).toBe('');
+});
+
+test('app/ holds routes only', () => {
+  expect(formatViolations(checkAppRoutes({ dir: 'app' }))).toBe('');
+});
+```
+
+A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never by copying the list.
+
 ## Everywhere
 
 - `no-type-escapes`: no `as never` or `as unknown` outside tests.
