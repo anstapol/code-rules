@@ -1,8 +1,8 @@
 {
-  "name": "@anstapol/foundation",
+  "name": "@anstapol/playbook",
   "version": "1.0.0",
   "private": true,
-  "description": "Shared foundation for my TypeScript projects: strict Biome and TypeScript config with grit rules, and the PostHog exception filter.",
+  "description": "The playbook of my business projects: strict Biome and TypeScript config with grit rules, and the PostHog exception filter.",
   "license": "UNLICENSED",
   "type": "module",
   "exports": {

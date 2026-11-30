@@ -1,11 +1,11 @@
 # PostHog exception filter
 
-`@anstapol/foundation/posthog` drops exceptions that say nothing about the app: browser noise, extensions, in-app browsers, framework control flow and dropped connections. The rules are in [`posthog/index.js`](../posthog/index.js), seeded from Sentry's default inbound filters.
+`@anstapol/playbook/posthog` drops exceptions that say nothing about the app: browser noise, extensions, in-app browsers, framework control flow and dropped connections. The rules are in [`posthog/index.js`](../posthog/index.js), seeded from Sentry's default inbound filters.
 
 Install it in `dependencies`, since the app ships it.
 
 ```ts
-import { createBeforeSend } from '@anstapol/foundation/posthog';
+import { createBeforeSend } from '@anstapol/playbook/posthog';
 
 posthog.init(key, { before_send: createBeforeSend() });
 ```
