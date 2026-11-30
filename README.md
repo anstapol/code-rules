@@ -1,12 +1,10 @@
 # @anstapol/foundation
 
-The shared base of my TypeScript projects. It ships Biome config, grit rules and a TypeScript `tsconfig`, and the PostHog filter that drops exceptions that say nothing about the app ([docs/posthog.md](docs/posthog.md)).
-
-It was called `@anstapol/code-rules` up to v0.5.0.
+Shared config for my TypeScript projects: Biome config, grit rules, a `tsconfig`, and a PostHog exception filter ([docs/posthog.md](docs/posthog.md)). Formerly `@anstapol/code-rules`.
 
 Every entry point enforces the same project structure, the [features pattern](docs/features-pattern.md). Beyond it, the rules are those of one reference Next.js monorepo that passes them with zero diagnostics.
 
-The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the project installs it. A project that only uses the PostHog filter needs no Biome.
+The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the project installs it.
 
 ## Entry points
 
@@ -17,7 +15,7 @@ The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the p
 | `@anstapol/foundation/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting. |
 | `@anstapol/foundation/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
 | `@anstapol/foundation/tsconfig/strict.json` | `tsconfig/strict.json` | `strict`, `isolatedModules` and `moduleDetection: force`. |
-| `@anstapol/foundation/posthog` | `posthog/index.js` | `createBeforeSend()` for the `before_send` option of posthog-js and posthog-node, and the `EXCEPTION_RULES` it applies. See [docs/posthog.md](docs/posthog.md). |
+| `@anstapol/foundation/posthog` | `posthog/index.js` | `createBeforeSend()` for PostHog's `before_send`. |
 
 A project extends one Biome entry point. `next-site`, `next-monorepo` and `expo-app` already contain all of `typescript`. `next-monorepo` is `next-site` plus the workspace parts: package entry points and a shared `next-config.ts`.
 
@@ -104,7 +102,7 @@ Add it as a git dependency pinned to a tag, next to Biome:
 pnpm add -D @biomejs/biome@2.6.8 "@anstapol/foundation@github:anstapol/foundation#v1.0.0"
 ```
 
-A project that imports `@anstapol/foundation/posthog` ships that code, so it adds the package to `dependencies` instead, without `-D`.
+Use `dependencies` instead of `-D` if the app imports `/posthog`.
 
 Then extend one entry point in the project's root `biome.json`:
 
@@ -126,12 +124,7 @@ The grit rules are referenced as `./node_modules/@anstapol/foundation/rules/<rul
 
 ### Moving from `@anstapol/code-rules`
 
-v1.0.0 renames the package and the repository. The config and the rules are the same as in v0.5.0.
-
-1. Replace `"@anstapol/code-rules": "github:anstapol/code-rules#v0.5.0"` with `"@anstapol/foundation": "github:anstapol/foundation#v1.0.0"`. Use `dependencies` if the app imports `/posthog`.
-2. Replace `@anstapol/code-rules` with `@anstapol/foundation` in `biome.json`, `tsconfig.json` and any doc that links to the package.
-3. Run `pnpm install` and `biome check --error-on-warnings .`.
-4. Replace a local list of ignored PostHog exceptions with `createBeforeSend()`. Keep a project-only case as a rule with group `project` ([docs/posthog.md](docs/posthog.md)).
+Rename the dependency and every `@anstapol/code-rules` reference to `@anstapol/foundation` and use tag `v1.0.0`. Nothing else changed.
 
 ### Moving from v0.1.0
 
@@ -196,7 +189,7 @@ pnpm install
 pnpm test
 ```
 
-`test/posthog.test.js` runs every PostHog rule against the real messages it drops and the near misses it keeps. Then the test installs this package from its local path into a temporary project and checks that:
+`test/posthog.test.js` tests the PostHog rules. Then the test installs this package from its local path into a temporary project and checks that:
 
 - every built entry point parses and loads in Biome;
 - `typescript.json` uses the recommended preset and declares the Jest globals in tests;
@@ -207,7 +200,7 @@ pnpm test
 - a helper that imports the database client is reported under every entry point;
 - a metadata image route that re-exports its sibling passes under `next-site` and `next-monorepo`, and any other re-export in `app/` is still reported;
 - each grit rule's fail fixture reports its message and its pass fixture lints clean under every entry point that ships the rule;
-- `@anstapol/foundation/posthog` resolves through the package exports, ships its types and drops a matching exception.
+- `/posthog` resolves with its types.
 
 It needs `git` and `pnpm` on the path.
 
@@ -224,4 +217,4 @@ git push origin main v0.3.0
 
 4. In each project, update the `#v0.3.0` in the dependency and run `pnpm install`.
 
-A change that makes existing code fail lint is a major version. So are removing a PostHog rule and changing the `/posthog` API. A new PostHog rule only drops more, so it is a minor version.
+A change that makes existing code fail lint, or changes the `/posthog` API, is a major version.

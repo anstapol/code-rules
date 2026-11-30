@@ -2,13 +2,9 @@
 
 ## v1.0.0
 
-The package is now `@anstapol/foundation`, in the repository `anstapol/foundation`. It holds more than lint rules now. The Biome config, grit rules and `tsconfig` are the same as in v0.5.0, so only the name changes for them. [README.md](README.md#moving-from-anstapolcode-rules) lists the steps.
-
-### PostHog
-
-- New export `@anstapol/foundation/posthog`. `createBeforeSend()` goes in the `before_send` option of posthog-js and posthog-node and drops `$exception` events that say nothing about the app. `EXCEPTION_RULES` is the list it applies, and `matchException()` checks one exception list against it. Argus uses the same list.
-- The rules cover browser noise (`Script error.`, `ResizeObserver loop…`, interrupted `play()`), browser extensions by their file and their known messages, in-app browsers, Next.js control flow and aborted work, and dropped connections (`TypeError: Failed to fetch`, `Load failed`). They start from Sentry's default inbound filters. [docs/posthog.md](docs/posthog.md) lists each one and says what never goes in the list.
-- Biome is now an optional peer dependency, so a project can use the PostHog filter without it.
+- Renamed from `@anstapol/code-rules`. The Biome and TypeScript config is unchanged.
+- New `@anstapol/foundation/posthog`: `createBeforeSend()` for PostHog's `before_send`, with default `EXCEPTION_RULES` that each app can extend, trim or replace.
+- Biome is an optional peer dependency.
 
 ## v0.5.0
 

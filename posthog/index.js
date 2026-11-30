@@ -1,9 +1,6 @@
-// Exceptions that say nothing about the app: browser noise, browser
-// extensions, in-app browsers, framework control flow and dropped
-// connections. Seeded from Sentry's default inbound filters
-// (sentry-javascript eventFilters.ts, relay-filter browser_extensions.rs) and
-// from what the projects' own PostHog filters dropped.
-// docs/posthog.md says what may and may not go in this list.
+// Exceptions that say nothing about the app. Seeded from Sentry's default
+// inbound filters (sentry-javascript eventFilters.ts, relay-filter
+// browser_extensions.rs).
 
 const EXTENSION_URL =
   /^(?:chrome|moz|safari(?:-web)?|ms-browser)-extension:\/\/|^chrome:\/\/|webkit-masked-url/;
@@ -163,11 +160,13 @@ function exceptionsOf(properties) {
   return [{ type: properties?.$exception_type, value: properties?.$exception_message }];
 }
 
-export function createBeforeSend(rules = EXCEPTION_RULES) {
+// `rules` replaces the defaults, or maps them: `(defaults) => [...defaults, mine]`.
+export function createBeforeSend({ rules = EXCEPTION_RULES } = {}) {
+  const list = typeof rules === 'function' ? rules(EXCEPTION_RULES) : rules;
   return (event) => {
     if (event?.event !== '$exception') {
       return event;
     }
-    return matchException(exceptionsOf(event.properties), rules) ? null : event;
+    return matchException(exceptionsOf(event.properties), list) ? null : event;
   };
 }

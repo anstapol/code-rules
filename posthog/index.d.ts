@@ -41,8 +41,14 @@ export declare function matchException(
   rules?: readonly ExceptionRule[]
 ): ExceptionRule | undefined;
 
-// For `before_send` in posthog-js and posthog-node: drops an
-// `$exception` event that a rule matches and passes every other event on.
+export type BeforeSendOptions = {
+  // An array replaces the defaults; a function maps them.
+  readonly rules?:
+    | readonly ExceptionRule[]
+    | ((defaults: readonly ExceptionRule[]) => readonly ExceptionRule[]);
+};
+
+// For `before_send` in posthog-js, posthog-node and posthog-react-native.
 export declare function createBeforeSend(
-  rules?: readonly ExceptionRule[]
+  options?: BeforeSendOptions
 ): <TEvent extends ExceptionEvent | null>(event: TEvent) => TEvent | null;

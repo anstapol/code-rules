@@ -197,6 +197,34 @@ describe('createBeforeSend', () => {
     assert.equal(beforeSend(event), null);
   });
 
+  it('extends the defaults with a function', () => {
+    const extended = createBeforeSend({
+      rules: (defaults) => [
+        ...defaults,
+        { group: 'project', id: 'tiles', message: /^Tiles timed out$/, reason: 'Vendor timeout.' }
+      ]
+    });
+    assert.equal(extended(exception('Error', 'Tiles timed out')), null);
+    assert.equal(extended(exception('Error', 'Script error.')), null);
+  });
+
+  it('removes default rules with a function', () => {
+    const noNetwork = createBeforeSend({
+      rules: (defaults) => defaults.filter((rule) => rule.group !== 'network')
+    });
+    const event = exception('TypeError', 'Failed to fetch');
+    assert.equal(noNetwork(event), event);
+  });
+
+  it('replaces the defaults with an array', () => {
+    const only = createBeforeSend({
+      rules: [{ group: 'project', id: 'tiles', message: /^Tiles timed out$/, reason: 'Vendor timeout.' }]
+    });
+    const event = exception('Error', 'Script error.');
+    assert.equal(only(event), event);
+    assert.equal(only(exception('Error', 'Tiles timed out')), null);
+  });
+
   it('keeps an exception with no properties', () => {
     const event = { event: '$exception' };
     assert.equal(beforeSend(event), event);
