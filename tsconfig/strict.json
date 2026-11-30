@@ -1,9 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
+    "erasableSyntaxOnly": true,
     "isolatedModules": true,
     "moduleDetection": "force",
-    "strict": true
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "strict": true,
+    "verbatimModuleSyntax": true
   },
   "display": "Strict"
 }

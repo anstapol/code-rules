@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0.0
+
+`tsconfig/strict.json`, and so every preset, turns on five more checks. Code that passed v1 can fail to typecheck:
+
+- `noUncheckedIndexedAccess`: `list[0]` and `record[key]` may be `undefined`. Check them, use `.at()` with a fallback, or destructure with a default.
+- `erasableSyntaxOnly`: no `enum`, `namespace` or `constructor(public x)`. Use an `as const` object with a derived type, and declare fields.
+- `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`.
+
+`base.json` no longer sets `esModuleInterop`; TypeScript 6 and later always use it.
+
 ## v1.1.1
 
 - `checkAppRoutes()` allows `global-not-found`, the App Router's root 404 file.

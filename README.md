@@ -14,8 +14,8 @@ The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the p
 | `@anstapol/playbook/next-site` | `next-site.json` | `typescript` plus Next.js for one app at the repo root: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, Tailwind class sorting. |
 | `@anstapol/playbook/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting. |
 | `@anstapol/playbook/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
-| `@anstapol/playbook/tsconfig/strict.json` | `tsconfig/strict.json` | `strict`, `isolatedModules` and `moduleDetection: force`. |
-| `@anstapol/playbook/tsconfig/base.json` | `tsconfig/base.json` | `strict` plus ES2022, ESNext modules, bundler resolution, DOM and Node types. |
+| `@anstapol/playbook/tsconfig/strict.json` | `tsconfig/strict.json` | Every type-checking rule: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `isolatedModules`, `moduleDetection: force`. Extend it alone only next to a framework base such as `expo/tsconfig.base`. |
+| `@anstapol/playbook/tsconfig/base.json` | `tsconfig/base.json` | `strict` plus the environment: ES2022, ESNext modules, bundler resolution, DOM and Node types. |
 | `@anstapol/playbook/tsconfig/nextjs.json` | `tsconfig/nextjs.json` | `base` for a Next.js app. |
 | `@anstapol/playbook/tsconfig/react-library.json` | `tsconfig/react-library.json` | `base` for a package with React components. |
 | `@anstapol/playbook/conventions` | `conventions/index.js` | `checkFeatures()` and `checkAppRoutes()` check the folder layout of the [features pattern](docs/features-pattern.md) from a test. |
