@@ -16,7 +16,7 @@ import { join, relative } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
 const cases = join(import.meta.dirname, 'cases');
-const PACKAGE = '@anstapol/code-rules';
+const PACKAGE = '@anstapol/foundation';
 const ENTRY_FILES = ['expo-app', 'next-monorepo', 'next-site', 'typescript'];
 const TYPESCRIPT_RULES = [
   'define-tool-in-tools',
@@ -71,7 +71,7 @@ function filesIn(dir) {
 }
 
 function setUpConsumer() {
-  const dir = mkdtempSync(join(tmpdir(), 'code-rules-consumer-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foundation-consumer-'));
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({
@@ -289,6 +289,25 @@ checkPasses(consumer, 'inferred-conditions');
 checkFeaturesPattern(consumer);
 checkPureHelpers(consumer);
 checkMetadataImages(consumer);
+checkPosthogExport(consumer);
+
+// The PostHog filter resolves through the package exports, with its types,
+// the way a project imports it. test/posthog.test.js covers what it drops.
+function checkPosthogExport(consumer) {
+  const script = `import('${PACKAGE}/posthog').then((m) => {
+    const drop = m.createBeforeSend();
+    const event = { event: '$exception', properties: { $exception_list: [{ value: 'Script error.' }] } };
+    process.exit(drop(event) === null && m.EXCEPTION_RULES.length > 0 ? 0 : 1);
+  });`;
+  const result = run('node', ['--input-type=module', '-e', script], consumer);
+  report(result.status === 0, `${PACKAGE}/posthog loads and drops a rule's exception`, result.stderr);
+  const types = join(consumer, 'node_modules', PACKAGE, 'posthog', 'index.d.ts');
+  let shipped = false;
+  try {
+    shipped = readFileSync(types, 'utf8').includes('createBeforeSend');
+  } catch {}
+  report(shipped, `${PACKAGE}/posthog ships its types`);
+}
 
 function checkRule(consumer, entry, rule) {
   const expected = messages(rule);
