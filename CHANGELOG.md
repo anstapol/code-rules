@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+
+- `checkAppRoutes()` allows `global-not-found`, the App Router's root 404 file.
+
 ## v1.1.0
 
 - `tsconfig/base.json`, `tsconfig/nextjs.json` and `tsconfig/react-library.json` on top of `strict.json`, for apps and packages to extend directly.
