@@ -1,6 +1,6 @@
 # @anstapol/playbook
 
-Shared config for my TypeScript projects: Biome config, grit rules, a `tsconfig`, and a PostHog exception filter ([docs/posthog.md](docs/posthog.md)). Formerly `@anstapol/code-rules`.
+Shared config for my TypeScript projects: Biome config, grit rules, `tsconfig` presets, the feature taxonomy check and a PostHog exception filter ([docs/posthog.md](docs/posthog.md)). Formerly `@anstapol/code-rules`.
 
 Every entry point enforces the same project structure, the [features pattern](docs/features-pattern.md). Beyond it, the rules are those of one reference Next.js monorepo that passes them with zero diagnostics.
 
@@ -15,6 +15,10 @@ The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the p
 | `@anstapol/playbook/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting. |
 | `@anstapol/playbook/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
 | `@anstapol/playbook/tsconfig/strict.json` | `tsconfig/strict.json` | `strict`, `isolatedModules` and `moduleDetection: force`. |
+| `@anstapol/playbook/tsconfig/base.json` | `tsconfig/base.json` | `strict` plus ES2022, ESNext modules, bundler resolution, DOM and Node types. |
+| `@anstapol/playbook/tsconfig/nextjs.json` | `tsconfig/nextjs.json` | `base` for a Next.js app. |
+| `@anstapol/playbook/tsconfig/react-library.json` | `tsconfig/react-library.json` | `base` for a package with React components. |
+| `@anstapol/playbook/conventions` | `conventions/index.js` | `checkFeatures()` and `checkAppRoutes()` check the folder layout of the [features pattern](docs/features-pattern.md) from a test. |
 | `@anstapol/playbook/posthog` | `posthog/index.js` | `createBeforeSend()` for PostHog's `before_send`. |
 
 A project extends one Biome entry point. `next-site`, `next-monorepo` and `expo-app` already contain all of `typescript`. `next-monorepo` is `next-site` plus the workspace parts: package entry points and a shared `next-config.ts`.
@@ -189,7 +193,7 @@ pnpm install
 pnpm test
 ```
 
-`test/posthog.test.js` tests the PostHog rules. Then the test installs this package from its local path into a temporary project and checks that:
+`test/posthog.test.js` and `test/conventions.test.js` test the PostHog rules and the taxonomy. Then the test installs this package from its local path into a temporary project and checks that:
 
 - every built entry point parses and loads in Biome;
 - `typescript.json` uses the recommended preset and declares the Jest globals in tests;
@@ -200,7 +204,7 @@ pnpm test
 - a helper that imports the database client is reported under every entry point;
 - a metadata image route that re-exports its sibling passes under `next-site` and `next-monorepo`, and any other re-export in `app/` is still reported;
 - each grit rule's fail fixture reports its message and its pass fixture lints clean under every entry point that ships the rule;
-- `/posthog` resolves with its types.
+- `/posthog`, `/conventions` and the `tsconfig` presets resolve.
 
 It needs `git` and `pnpm` on the path.
 

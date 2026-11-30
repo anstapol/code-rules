@@ -290,6 +290,7 @@ checkFeaturesPattern(consumer);
 checkPureHelpers(consumer);
 checkMetadataImages(consumer);
 checkPosthogExport(consumer);
+checkConfigExports(consumer);
 
 // The PostHog filter resolves through the package exports, with its types,
 // the way a project imports it. test/posthog.test.js covers what it drops.
@@ -307,6 +308,19 @@ function checkPosthogExport(consumer) {
     shipped = readFileSync(types, 'utf8').includes('createBeforeSend');
   } catch {}
   report(shipped, `${PACKAGE}/posthog ships its types`);
+}
+
+// The tsconfig presets and the conventions check resolve through the exports.
+function checkConfigExports(consumer) {
+  const script = `
+    const presets = ['strict', 'base', 'nextjs', 'react-library'].map((name) =>
+      import.meta.resolve('${PACKAGE}/tsconfig/' + name + '.json'));
+    import('${PACKAGE}/conventions').then((m) => {
+      const ok = presets.length === 4 && m.formatViolations(m.checkRoot(['f/a/helpers.ts'], { dir: 'f', roleFiles: m.ROLE_FILES })) === '';
+      process.exit(ok ? 0 : 1);
+    });`;
+  const result = run('node', ['--input-type=module', '-e', script], consumer);
+  report(result.status === 0, `${PACKAGE}/tsconfig/* and /conventions resolve`, result.stderr);
 }
 
 function checkRule(consumer, entry, rule) {

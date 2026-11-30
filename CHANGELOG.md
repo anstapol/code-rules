@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.0
+
+- `tsconfig/base.json`, `tsconfig/nextjs.json` and `tsconfig/react-library.json` on top of `strict.json`, for apps and packages to extend directly.
+- `@anstapol/playbook/conventions`: `checkFeatures()` and `checkAppRoutes()` check the folder layout of the features pattern from a test.
+
 ## v1.0.0
 
 - Renamed from `@anstapol/code-rules`. The Biome and TypeScript config is unchanged.
