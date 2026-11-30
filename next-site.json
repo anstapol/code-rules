@@ -262,7 +262,7 @@
         }
       },
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/no-functions-in-constants.grit"
+        "./node_modules/@anstapol/playbook/rules/no-functions-in-constants.grit"
       ]
     },
     {
@@ -274,7 +274,7 @@
         "!**/test/**"
       ],
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/types-only.grit"
+        "./node_modules/@anstapol/playbook/rules/types-only.grit"
       ]
     },
     {
@@ -289,7 +289,7 @@
         "!**/test/**"
       ],
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/hooks-only.grit"
+        "./node_modules/@anstapol/playbook/rules/hooks-only.grit"
       ]
     },
     {
@@ -302,7 +302,7 @@
         "!**/test/**"
       ],
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/schemas-only.grit"
+        "./node_modules/@anstapol/playbook/rules/schemas-only.grit"
       ]
     },
     {
@@ -377,7 +377,7 @@
         }
       },
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/tools-only.grit"
+        "./node_modules/@anstapol/playbook/rules/tools-only.grit"
       ]
     },
     {
@@ -390,7 +390,7 @@
         "!**/test/**"
       ],
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/define-tool-in-tools.grit"
+        "./node_modules/@anstapol/playbook/rules/define-tool-in-tools.grit"
       ]
     },
     {
@@ -401,7 +401,7 @@
         "!**/test/**"
       ],
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/no-type-escapes.grit"
+        "./node_modules/@anstapol/playbook/rules/no-type-escapes.grit"
       ]
     },
     {
@@ -563,7 +563,7 @@
         "!**/test/**"
       ],
       "plugins": [
-        "./node_modules/@anstapol/foundation/rules/no-private-process-env.grit"
+        "./node_modules/@anstapol/playbook/rules/no-private-process-env.grit"
       ]
     }
   ],

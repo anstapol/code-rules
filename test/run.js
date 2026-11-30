@@ -16,7 +16,7 @@ import { join, relative } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
 const cases = join(import.meta.dirname, 'cases');
-const PACKAGE = '@anstapol/foundation';
+const PACKAGE = '@anstapol/playbook';
 const ENTRY_FILES = ['expo-app', 'next-monorepo', 'next-site', 'typescript'];
 const TYPESCRIPT_RULES = [
   'define-tool-in-tools',
@@ -71,7 +71,7 @@ function filesIn(dir) {
 }
 
 function setUpConsumer() {
-  const dir = mkdtempSync(join(tmpdir(), 'foundation-consumer-'));
+  const dir = mkdtempSync(join(tmpdir(), 'playbook-consumer-'));
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({

@@ -1,4 +1,4 @@
-# @anstapol/foundation
+# @anstapol/playbook
 
 Shared config for my TypeScript projects: Biome config, grit rules, a `tsconfig`, and a PostHog exception filter ([docs/posthog.md](docs/posthog.md)). Formerly `@anstapol/code-rules`.
 
@@ -10,12 +10,12 @@ The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the p
 
 | Export | File | What it is |
 | --- | --- | --- |
-| `@anstapol/foundation/typescript` | `typescript.json` | The shared base for any TypeScript project: formatter, assist, the recommended rules plus a named set, and the features pattern. Safe for a plain React app with no Next.js and no React Native. |
-| `@anstapol/foundation/next-site` | `next-site.json` | `typescript` plus Next.js for one app at the repo root: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, Tailwind class sorting. |
-| `@anstapol/foundation/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting. |
-| `@anstapol/foundation/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
-| `@anstapol/foundation/tsconfig/strict.json` | `tsconfig/strict.json` | `strict`, `isolatedModules` and `moduleDetection: force`. |
-| `@anstapol/foundation/posthog` | `posthog/index.js` | `createBeforeSend()` for PostHog's `before_send`. |
+| `@anstapol/playbook/typescript` | `typescript.json` | The shared base for any TypeScript project: formatter, assist, the recommended rules plus a named set, and the features pattern. Safe for a plain React app with no Next.js and no React Native. |
+| `@anstapol/playbook/next-site` | `next-site.json` | `typescript` plus Next.js for one app at the repo root: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, Tailwind class sorting. |
+| `@anstapol/playbook/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting. |
+| `@anstapol/playbook/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
+| `@anstapol/playbook/tsconfig/strict.json` | `tsconfig/strict.json` | `strict`, `isolatedModules` and `moduleDetection: force`. |
+| `@anstapol/playbook/posthog` | `posthog/index.js` | `createBeforeSend()` for PostHog's `before_send`. |
 
 A project extends one Biome entry point. `next-site`, `next-monorepo` and `expo-app` already contain all of `typescript`. `next-monorepo` is `next-site` plus the workspace parts: package entry points and a shared `next-config.ts`.
 
@@ -88,7 +88,7 @@ Extend the strict config from the project's `tsconfig.json`, after the framework
 
 ```json
 {
-  "extends": ["expo/tsconfig.base.json", "@anstapol/foundation/tsconfig/strict.json"]
+  "extends": ["expo/tsconfig.base.json", "@anstapol/playbook/tsconfig/strict.json"]
 }
 ```
 
@@ -99,7 +99,7 @@ It turns on `strict`, `isolatedModules` and `moduleDetection: force`. It sets no
 Add it as a git dependency pinned to a tag, next to Biome:
 
 ```bash
-pnpm add -D @biomejs/biome@2.6.8 "@anstapol/foundation@github:anstapol/foundation#v1.0.0"
+pnpm add -D @biomejs/biome@2.6.8 "@anstapol/playbook@github:anstapol/playbook#v1.0.0"
 ```
 
 Use `dependencies` instead of `-D` if the app imports `/posthog`.
@@ -109,7 +109,7 @@ Then extend one entry point in the project's root `biome.json`:
 ```json
 {
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
-  "extends": ["@anstapol/foundation/next-site"],
+  "extends": ["@anstapol/playbook/next-site"],
   "files": {
     "includes": ["**", "!**/*.gen.ts"]
   }
@@ -120,11 +120,11 @@ The package does not set `files`, so each project lists what Biome should read. 
 
 ### Where `biome.json` must live
 
-The grit rules are referenced as `./node_modules/@anstapol/foundation/rules/<rule>.grit`. Biome 2.6.8 resolves plugin paths in an extended config from the project's root config, not from the config that declares them. So the root `biome.json` must sit next to a `node_modules` folder that contains this package. In a pnpm workspace, add it to the root `package.json`.
+The grit rules are referenced as `./node_modules/@anstapol/playbook/rules/<rule>.grit`. Biome 2.6.8 resolves plugin paths in an extended config from the project's root config, not from the config that declares them. So the root `biome.json` must sit next to a `node_modules` folder that contains this package. In a pnpm workspace, add it to the root `package.json`.
 
 ### Moving from `@anstapol/code-rules`
 
-Rename the dependency and every `@anstapol/code-rules` reference to `@anstapol/foundation` and use tag `v1.0.0`. Nothing else changed.
+Rename the dependency and every `@anstapol/code-rules` reference to `@anstapol/playbook` and use tag `v1.0.0`. Nothing else changed.
 
 ### Moving from v0.1.0
 
@@ -132,7 +132,7 @@ Rename the dependency and every `@anstapol/code-rules` reference to `@anstapol/f
 
 ### Moving from `@anstapol/biome-config`
 
-Replace the dependency with `@anstapol/foundation` and change `extends` from `@anstapol/biome-config/base` to `@anstapol/foundation/typescript`. The `base` entry point no longer exists. Suppression comments keep working: grit rules are still reported as `lint/plugin`.
+Replace the dependency with `@anstapol/playbook` and change `extends` from `@anstapol/biome-config/base` to `@anstapol/playbook/typescript`. The `base` entry point no longer exists. Suppression comments keep working: grit rules are still reported as `lint/plugin`.
 
 ## Local overrides
 
@@ -144,7 +144,7 @@ Anything in the project's `biome.json` is applied after the entry point.
 
 ```json
 {
-  "extends": ["@anstapol/foundation/next-monorepo"],
+  "extends": ["@anstapol/playbook/next-monorepo"],
   "overrides": [
     {
       "includes": ["packages/assets/src/*.js"],
@@ -175,7 +175,7 @@ Never edit the root `typescript.json`, `next-site.json`, `next-monorepo.json` or
 Follow the rule policy: one new rule per tag, after the reference project passes it.
 
 1. For a grit rule, write `rules/<name>.grit`. Each `register_diagnostic` message says what to do instead.
-2. Turn it on in `src/typescript.json` if every project should follow it, otherwise in `src/next.json` for every Next.js project, `src/next-monorepo.json` or `src/next-site.json` for one of them, or `src/expo-app.json`. Reference a grit rule as `./node_modules/@anstapol/foundation/rules/<name>.grit`, usually inside an override with `includes`.
+2. Turn it on in `src/typescript.json` if every project should follow it, otherwise in `src/next.json` for every Next.js project, `src/next-monorepo.json` or `src/next-site.json` for one of them, or `src/expo-app.json`. Reference a grit rule as `./node_modules/@anstapol/playbook/rules/<name>.grit`, usually inside an override with `includes`.
 3. For a grit rule, add two fixtures laid out as files in a consumer project:
    - `test/cases/<name>/fail/...` must report the rule's message.
    - `test/cases/<name>/pass/...` must lint clean under every entry point that ships the rule.

@@ -3,7 +3,7 @@
 ## v1.0.0
 
 - Renamed from `@anstapol/code-rules`. The Biome and TypeScript config is unchanged.
-- New `@anstapol/foundation/posthog`: `createBeforeSend()` for PostHog's `before_send`, with default `EXCEPTION_RULES` that each app can extend, trim or replace.
+- New `@anstapol/playbook/posthog`: `createBeforeSend()` for PostHog's `before_send`, with default `EXCEPTION_RULES` that each app can extend, trim or replace.
 - Biome is an optional peer dependency.
 
 ## v0.5.0
