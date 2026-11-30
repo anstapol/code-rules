@@ -14,7 +14,7 @@
         "!**/test/**"
       ],
       "plugins": [
-        "./node_modules/@anstapol/code-rules/rules/no-private-process-env.grit"
+        "./node_modules/@anstapol/foundation/rules/no-private-process-env.grit"
       ]
     }
   ]
