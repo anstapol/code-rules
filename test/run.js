@@ -17,7 +17,7 @@ import { join, relative } from 'node:path';
 const root = join(import.meta.dirname, '..');
 const cases = join(import.meta.dirname, 'cases');
 const PACKAGE = '@anstapol/playbook';
-const ENTRY_FILES = ['expo-app', 'next-monorepo', 'next-site', 'typescript'];
+const ENTRY_FILES = ['expo-app', 'next-monorepo', 'next-site', 'tanstack', 'typescript'];
 const TYPESCRIPT_RULES = [
   'define-tool-in-tools',
   'hooks-only',
@@ -31,6 +31,12 @@ const ENTRIES = {
   'expo-app': [...TYPESCRIPT_RULES, 'lucide-by-path', 'pressable-role'],
   'next-monorepo': [...TYPESCRIPT_RULES, 'no-private-process-env'],
   'next-site': [...TYPESCRIPT_RULES, 'no-private-process-env'],
+  tanstack: [
+    ...TYPESCRIPT_RULES,
+    'mutations-post-only',
+    'queries-get-only',
+    'server-fn-in-queries-or-mutations'
+  ],
   typescript: TYPESCRIPT_RULES
 };
 let passed = 0;
@@ -237,7 +243,7 @@ function checkFeaturesPattern(consumer) {
   for (const name of ENTRY_FILES) {
     useEntry(consumer, name);
     const files = placeFixture(consumer, fixture).filter(
-      (file) => name !== 'typescript' || !file.startsWith('app')
+      (file) => !['tanstack', 'typescript'].includes(name) || !file.startsWith('app')
     );
     const check = biome(consumer, ['check', '--error-on-warnings', ...files]);
     report(check.status === 0, `${name} features-pattern passes biome check`, check.output);
@@ -316,7 +322,7 @@ function checkConfigExports(consumer) {
     const presets = ['strict', 'base', 'nextjs', 'react-library'].map((name) =>
       import.meta.resolve('${PACKAGE}/tsconfig/' + name + '.json'));
     import('${PACKAGE}/conventions').then((m) => {
-      const ok = presets.length === 4 && m.formatViolations(m.checkRoot(['f/a/helpers.ts'], { dir: 'f', roleFiles: m.ROLE_FILES })) === '';
+      const ok = presets.length === 4 && m.formatViolations(m.checkRoot(['f/a/helpers.ts'], { dir: 'f', roleFiles: m.rolesFor('tanstack').files })) === '';
       process.exit(ok ? 0 : 1);
     });`;
   const result = run('node', ['--input-type=module', '-e', script], consumer);

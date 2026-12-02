@@ -1,0 +1,6 @@
+language js
+
+`createServerFn($args)` as $call where {
+  not $args <: contains `method: $method` where { $method <: r"['\"]POST['\"]" },
+  register_diagnostic(span=$call, message="mutations hold POST server functions. Reads are GET server functions in the feature's queries.")
+}

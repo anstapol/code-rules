@@ -40,6 +40,7 @@ const entries = {
   'expo-app': merge(typescript, read('expo-app')),
   'next-monorepo': merge(next, read('next-monorepo')),
   'next-site': merge(next, read('next-site')),
+  tanstack: merge(typescript, read('tanstack')),
   typescript
 };
 

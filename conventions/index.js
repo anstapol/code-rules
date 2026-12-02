@@ -5,34 +5,39 @@
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-// One file per role, always plural. A workspace adds its own through
-// `extraRoleFiles`.
-export const ROLE_FILES = [
-  'actions',
-  'constants',
-  'helpers',
-  'hooks',
-  'index',
-  'queries',
-  'schemas',
-  'server',
-  'tools',
-  'types',
-  'workflows'
-];
+// Roles every profile shares. One file per role, always plural; a role grown
+// too big for one file becomes a directory of the same name. `components` is
+// only ever a directory. A workspace adds its own through `extraRoleFiles`
+// and `extraRoleDirs`.
+export const BASE_ROLES = {
+  dirs: ['components', 'helpers', 'hooks', 'schemas'],
+  files: ['constants', 'helpers', 'hooks', 'index', 'schemas', 'types']
+};
 
-// A role grown too big for one file becomes a directory of the same name.
-// `components` is only ever a directory.
-export const ROLE_DIRS = [
-  'actions',
-  'components',
-  'helpers',
-  'hooks',
-  'queries',
-  'schemas',
-  'tools',
-  'workflows'
-];
+// What each Biome entry point adds: where its framework reads and writes.
+// `server` comes with a framework that runs one. Roles that come with a
+// library rather than a framework, such as `tools` (AI model tools) or
+// `workflows`, are added by the workspace that uses it.
+export const PROFILE_ROLES = {
+  'expo-app': { dirs: ['queries'], files: ['queries'] },
+  'next-monorepo': { dirs: ['actions', 'queries'], files: ['actions', 'queries', 'server'] },
+  'next-site': { dirs: ['actions', 'queries'], files: ['actions', 'queries', 'server'] },
+  tanstack: { dirs: ['mutations', 'queries'], files: ['mutations', 'queries', 'server'] },
+  typescript: { dirs: [], files: [] }
+};
+
+export function rolesFor(profile) {
+  const extra = PROFILE_ROLES[profile];
+  if (!extra) {
+    throw new Error(
+      `Unknown profile "${profile}": use the Biome entry point, one of ${Object.keys(PROFILE_ROLES).join(', ')}`
+    );
+  }
+  return {
+    dirs: [...BASE_ROLES.dirs, ...extra.dirs].sort(),
+    files: [...BASE_ROLES.files, ...extra.files].sort()
+  };
+}
 
 // The filenames the Next.js App Router acts on.
 export const ROUTE_FILES = [
@@ -191,8 +196,10 @@ export function checkFeatures({
   extraRoleDirs = [],
   extraRoleFiles = [],
   infraFeatures = [],
-  nested = []
+  nested = [],
+  profile
 }) {
+  const roles = rolesFor(profile);
   const inner = nested.map((name) => `${dir}/${name}/`);
   const paths = walk(resolve(dir))
     .map((path) => `${dir}/${path}`)
@@ -200,8 +207,8 @@ export function checkFeatures({
   return checkRoot(paths, {
     dir,
     infraFeatures,
-    roleDirs: [...ROLE_DIRS, ...extraRoleDirs],
-    roleFiles: [...ROLE_FILES, ...extraRoleFiles]
+    roleDirs: [...roles.dirs, ...extraRoleDirs],
+    roleFiles: [...roles.files, ...extraRoleFiles]
   });
 }
 

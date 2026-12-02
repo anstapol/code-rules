@@ -13,21 +13,22 @@ The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the p
 | `@anstapol/playbook/typescript` | `typescript.json` | The shared base for any TypeScript project: formatter, assist, the recommended rules plus a named set, and the features pattern. Safe for a plain React app with no Next.js and no React Native. |
 | `@anstapol/playbook/next-site` | `next-site.json` | `typescript` plus Next.js for one app at the repo root: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, Tailwind class sorting. |
 | `@anstapol/playbook/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting. |
+| `@anstapol/playbook/tanstack` | `tanstack.json` | `typescript` plus TanStack Start, for an admin or a site: GET server functions only in `queries`, POST only in `mutations`, none elsewhere, no request I/O in helpers. In a monorepo, the app extends it from its own nested `biome.json`. |
 | `@anstapol/playbook/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
 | `@anstapol/playbook/tsconfig/strict.json` | `tsconfig/strict.json` | Every type-checking rule: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `isolatedModules`, `moduleDetection: force`. Extend it alone only next to a framework base such as `expo/tsconfig.base`. |
 | `@anstapol/playbook/tsconfig/base.json` | `tsconfig/base.json` | `strict` plus the environment: ES2022, ESNext modules, bundler resolution, DOM and Node types. |
 | `@anstapol/playbook/tsconfig/nextjs.json` | `tsconfig/nextjs.json` | `base` for a Next.js app. |
 | `@anstapol/playbook/tsconfig/react-library.json` | `tsconfig/react-library.json` | `base` for a package with React components. |
-| `@anstapol/playbook/conventions` | `conventions/index.js` | `checkFeatures()` and `checkAppRoutes()` check the folder layout of the [features pattern](docs/features-pattern.md) from a test. |
+| `@anstapol/playbook/conventions` | `conventions/index.js` | `checkFeatures({ profile })` and `checkAppRoutes()` check the folder layout of the [features pattern](docs/features-pattern.md) from a test. Each profile accepts the shared roles plus its own write role. |
 | `@anstapol/playbook/posthog` | `posthog/index.js` | `createBeforeSend()` for PostHog's `before_send`. |
 
-A project extends one Biome entry point. `next-site`, `next-monorepo` and `expo-app` already contain all of `typescript`. `next-monorepo` is `next-site` plus the workspace parts: package entry points and a shared `next-config.ts`.
+A project extends one Biome entry point. `next-site`, `next-monorepo`, `tanstack` and `expo-app` already contain all of `typescript`. `next-monorepo` is `next-site` plus the workspace parts: package entry points and a shared `next-config.ts`.
 
 ## Rule policy
 
 - The base is Biome's `recommended` preset plus a named list of rules at `error`, the same set the reference project runs. Nothing in this package reports code that the reference project accepts.
 - Tightening happens one step at a time. A later tag turns on one rule or one compiler flag, and the reference project fixes its code in the same cycle. A tag never adds several at once.
-- Structure is the same in every entry point. `next-site`, `next-monorepo` and `expo-app` add only what their framework needs, never a different layout.
+- Structure is the same in every entry point. `next-site`, `next-monorepo`, `tanstack` and `expo-app` add only what their framework needs, never a different layout. The one difference is the write role each profile adds: `actions` in Next, `mutations` in TanStack Start.
 - A rule is relaxed only for a file pattern whose framework requires it, and every relaxation is in the table below.
 - Run Biome with `--error-on-warnings`.
 

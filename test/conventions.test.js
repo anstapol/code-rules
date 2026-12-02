@@ -174,6 +174,7 @@ test('checkFeatures reads the tree with the shared taxonomy and the extras', () 
     const violations = checkFeatures({
       dir: 'features',
       extraRoleFiles: ['guide'],
+      profile: 'next-site',
       infraFeatures: ['ui'],
       nested: ['pages']
     });
@@ -181,6 +182,33 @@ test('checkFeatures reads the tree with the shared taxonomy and the extras', () 
       violations.map((violation) => violation.path),
       ['features/orders/utils.ts']
     );
+  } finally {
+    process.chdir(cwd);
+  }
+});
+
+test('each profile adds its own write role to the shared ones', () => {
+  const cwd = process.cwd();
+  process.chdir(
+    tree([
+      'features/orders/actions.ts',
+      'features/orders/helpers.ts',
+      'features/orders/mutations.ts',
+      'features/refunds/actions/create.ts',
+      'features/refunds/mutations/create.ts'
+    ])
+  );
+  try {
+    const paths = (profile) =>
+      checkFeatures({ dir: 'features', profile }).map((violation) => violation.path);
+    assert.deepEqual(paths('next-site'), [
+      'features/orders/mutations.ts',
+      'features/refunds/mutations/'
+    ]);
+    assert.deepEqual(paths('tanstack'), ['features/orders/actions.ts', 'features/refunds/actions/']);
+    assert.equal(paths('typescript').length, 4);
+    assert.deepEqual(checkFeatures({ dir: 'features', extraRoleFiles: ['tools'], profile: 'typescript' }).length, 4);
+    assert.throws(() => checkFeatures({ dir: 'features' }), /Unknown profile/);
   } finally {
     process.chdir(cwd);
   }

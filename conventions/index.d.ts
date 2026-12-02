@@ -19,12 +19,18 @@ export type CheckOptions = {
   infraFeatures?: readonly string[];
   // Feature directories that are features directories themselves, checked by their own call.
   nested?: readonly string[];
+  // The Biome entry point the workspace extends; it decides the write role.
+  profile: Profile;
 };
+
+export type Profile = 'expo-app' | 'next-monorepo' | 'next-site' | 'tanstack' | 'typescript';
+export type Roles = { dirs: readonly string[]; files: readonly string[] };
 
 export type RouteOptions = { dir: string; extraFiles?: readonly string[] };
 
-export declare const ROLE_FILES: readonly string[];
-export declare const ROLE_DIRS: readonly string[];
+export declare const BASE_ROLES: Roles;
+export declare const PROFILE_ROLES: Record<Profile, Roles>;
+export declare function rolesFor(profile: Profile): Roles;
 export declare const ROUTE_FILES: readonly string[];
 
 export declare function checkRoot(paths: readonly string[], root: FeatureRoot): Violation[];
