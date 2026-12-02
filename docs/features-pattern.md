@@ -69,9 +69,13 @@ test('app/ holds routes only', () => {
 
 | Profile | Adds |
 | --- | --- |
-| `next-site`, `next-monorepo` | `actions` |
-| `tanstack` | `mutations` |
-| `typescript`, `expo-app` | nothing |
+| every profile (`BASE_ROLES`) | `components`, `constants`, `helpers`, `hooks`, `index`, `schemas`, `types` |
+| `next-site`, `next-monorepo` | `actions`, `queries`, `server` |
+| `tanstack` | `mutations`, `queries`, `server` |
+| `expo-app` | `queries` |
+| `typescript` | nothing |
+
+Roles that come with a library rather than a framework are opt-in: a workspace using AI model tools adds `extraRoleFiles: ['tools']` (and `extraRoleDirs`), one using Vercel Workflow adds `workflows`, and a `typescript` library with server code adds `server`. The `tools` lint rules apply wherever such a file exists.
 
 A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never by copying the list.
 

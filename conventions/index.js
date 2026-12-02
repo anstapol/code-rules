@@ -10,27 +10,19 @@ import { join, resolve } from 'node:path';
 // only ever a directory. A workspace adds its own through `extraRoleFiles`
 // and `extraRoleDirs`.
 export const BASE_ROLES = {
-  dirs: ['components', 'helpers', 'hooks', 'queries', 'schemas', 'tools', 'workflows'],
-  files: [
-    'constants',
-    'helpers',
-    'hooks',
-    'index',
-    'queries',
-    'schemas',
-    'server',
-    'tools',
-    'types',
-    'workflows'
-  ]
+  dirs: ['components', 'helpers', 'hooks', 'schemas'],
+  files: ['constants', 'helpers', 'hooks', 'index', 'schemas', 'types']
 };
 
-// What each Biome entry point adds: where its framework puts writes.
+// What each Biome entry point adds: where its framework reads and writes.
+// `server` comes with a framework that runs one. Roles that come with a
+// library rather than a framework, such as `tools` (AI model tools) or
+// `workflows`, are added by the workspace that uses it.
 export const PROFILE_ROLES = {
-  'expo-app': { dirs: [], files: [] },
-  'next-monorepo': { dirs: ['actions'], files: ['actions'] },
-  'next-site': { dirs: ['actions'], files: ['actions'] },
-  tanstack: { dirs: ['mutations'], files: ['mutations'] },
+  'expo-app': { dirs: ['queries'], files: ['queries'] },
+  'next-monorepo': { dirs: ['actions', 'queries'], files: ['actions', 'queries', 'server'] },
+  'next-site': { dirs: ['actions', 'queries'], files: ['actions', 'queries', 'server'] },
+  tanstack: { dirs: ['mutations', 'queries'], files: ['mutations', 'queries', 'server'] },
   typescript: { dirs: [], files: [] }
 };
 

@@ -3,7 +3,7 @@
 ## v2.0.0
 
 - Biome entry point `tanstack` for TanStack Start apps: `typescript` plus server functions placed by role. GET server functions live in a feature's `queries`, POST ones in its `mutations`, and none anywhere else. Helpers may not import `@tanstack/react-start/server`.
-- Breaking: `checkFeatures()` takes a required `profile`, the Biome entry point the workspace extends. Roles are `BASE_ROLES`, shared by every profile, plus `PROFILE_ROLES[profile]`: `actions` for `next-site` and `next-monorepo`, `mutations` for `tanstack`. `ROLE_FILES` and `ROLE_DIRS` are replaced by `BASE_ROLES`, `PROFILE_ROLES` and `rolesFor(profile)`.
+- Breaking: `checkFeatures()` takes a required `profile`, the Biome entry point the workspace extends. Roles are `BASE_ROLES` (`components`, `constants`, `helpers`, `hooks`, `index`, `schemas`, `types`) plus `PROFILE_ROLES[profile]`: `actions`, `queries` and `server` for `next-site` and `next-monorepo`, `mutations`, `queries` and `server` for `tanstack`, `queries` for `expo-app`. `tools`, `workflows`, and `server` outside those profiles, are no longer built in: a workspace that uses them adds them with `extraRoleFiles` and `extraRoleDirs`. `ROLE_FILES` and `ROLE_DIRS` are replaced by `BASE_ROLES`, `PROFILE_ROLES` and `rolesFor(profile)`.
 
 ## v1.0.0
 
