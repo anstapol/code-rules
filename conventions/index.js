@@ -186,10 +186,23 @@ function walk(dir, prefix = '') {
   });
 }
 
+// Writes are Next server actions in `actions`, TanStack Start POST server
+// functions in `mutations`. Each framework accepts only its own name.
+const WRITE_ROLE = { next: 'actions', tanstack: 'mutations' };
+
+function rolesFor(framework, roles) {
+  const write = WRITE_ROLE[framework];
+  if (!write) {
+    throw new Error(`Unknown framework "${framework}": use one of ${Object.keys(WRITE_ROLE).join(', ')}`);
+  }
+  return [...roles.filter((role) => !Object.values(WRITE_ROLE).includes(role)), write].sort();
+}
+
 export function checkFeatures({
   dir,
   extraRoleDirs = [],
   extraRoleFiles = [],
+  framework = 'next',
   infraFeatures = [],
   nested = []
 }) {
@@ -200,8 +213,8 @@ export function checkFeatures({
   return checkRoot(paths, {
     dir,
     infraFeatures,
-    roleDirs: [...ROLE_DIRS, ...extraRoleDirs],
-    roleFiles: [...ROLE_FILES, ...extraRoleFiles]
+    roleDirs: [...rolesFor(framework, ROLE_DIRS), ...extraRoleDirs],
+    roleFiles: [...rolesFor(framework, ROLE_FILES), ...extraRoleFiles]
   });
 }
 

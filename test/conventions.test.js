@@ -186,6 +186,30 @@ test('checkFeatures reads the tree with the shared taxonomy and the extras', () 
   }
 });
 
+test('checkFeatures takes actions for Next and mutations for TanStack Start', () => {
+  const cwd = process.cwd();
+  process.chdir(
+    tree([
+      'features/orders/actions.ts',
+      'features/orders/mutations.ts',
+      'features/refunds/actions/create.ts',
+      'features/refunds/mutations/create.ts'
+    ])
+  );
+  try {
+    const paths = (framework) =>
+      checkFeatures({ dir: 'features', framework }).map((violation) => violation.path);
+    assert.deepEqual(paths(undefined), [
+      'features/orders/mutations.ts',
+      'features/refunds/mutations/'
+    ]);
+    assert.deepEqual(paths('tanstack'), ['features/orders/actions.ts', 'features/refunds/actions/']);
+    assert.throws(() => checkFeatures({ dir: 'features', framework: 'remix' }), /Unknown framework/);
+  } finally {
+    process.chdir(cwd);
+  }
+});
+
 test('checkAppRoutes allows the App Router files and the extras', () => {
   const cwd = process.cwd();
   process.chdir(tree(['app/page.tsx', 'app/global-not-found.tsx', 'app/(shop)/cart/layout.tsx', 'app/feed.xml/route.ts', 'app/cart/helpers.ts', 'app/llms.txt.ts']));

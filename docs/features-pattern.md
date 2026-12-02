@@ -38,11 +38,14 @@ The paths below are the exact patterns the rules match. `features/**` matches a 
 | `tools.ts`, `tools/` | `**/features/**/tools.ts`, `**/features/**/tools/**` | Exported functions and variables must be named `*Tools`. No database client import. | `tools-only`, `noRestrictedImports` |
 | any other file | everything outside `tools.ts` and `tools/` | No `defineTool(...)` call: model tools are defined only in the domain's tools file. | `define-tool-in-tools` |
 | `constants.ts` | `**/constants.ts`, in any folder | Values only. No top-level function declaration and no variable holding an arrow or function expression. Top-level `const` names are `CONSTANT_CASE`. | `no-functions-in-constants`, `useNamingConvention` |
-| `helpers.ts`, `helpers/` | `**/features/**/helpers.ts`, `**/features/**/helpers/**`, `**/src/*/helpers.ts`, `**/src/*/helpers/**` | Pure functions. No `react` import and no database client. `next-site` and `next-monorepo` also ban `next/cache`, `next/headers` and `server-only`, and `expo-app` bans `react-native`. | `noRestrictedImports` |
+| `helpers.ts`, `helpers/` | `**/features/**/helpers.ts`, `**/features/**/helpers/**`, `**/src/*/helpers.ts`, `**/src/*/helpers/**` | Pure functions. No `react` import and no database client. `next-site` and `next-monorepo` also ban `next/cache`, `next/headers` and `server-only`, `tanstack` bans `@tanstack/react-start/server`, and `expo-app` bans `react-native`. | `noRestrictedImports` |
 | `components/` | `**/features/*/components/**`, `**/src/*/components/**` | Each file exports React components only: no exported constants, helpers or hooks. | `useComponentExportOnlyModules` |
 | `server.ts` | not restricted | Server code and writes. Imports the database client. In a shared package, `server.ts` and `index.ts` may re-export the domain's server and client-safe code. | |
 | `queries/`, `queries.ts` | not restricted | Reads. May import the database client. | |
-| `actions/` | not restricted | Server actions. May import the database client. | |
+| `actions/`, `actions.ts` | not restricted | Next only. Server actions. May import the database client. | |
+| `mutations/`, `mutations.ts` | `**/features/**/mutations.ts`, `**/features/**/mutations/**`, `**/src/*/mutations.ts`, `**/src/*/mutations/**` | TanStack Start only. POST server functions (`createServerFn({ method: 'POST' })`). May import the database client. | `mutations-post-only` |
+| `queries/`, `queries.ts` in `tanstack` | `**/features/**/queries.ts`, `**/features/**/queries/**`, `**/src/*/queries.ts`, `**/src/*/queries/**` | GET server functions and the query options pages use. No POST server function. | `queries-get-only` |
+| any other file in `tanstack` | everything outside `queries` and `mutations` | No `createServerFn(...)` call: every way to reach the server sits in `queries` or `mutations`. | `server-fn-in-queries-or-mutations` |
 
 The database client is any of `@prisma/client`, `drizzle-orm`, `expo-sqlite`, their subpaths, or an `@<scope>/database/client` import. Only `helpers` and `tools` ban it, so it may be imported anywhere else.
 
@@ -62,7 +65,7 @@ test('app/ holds routes only', () => {
 });
 ```
 
-A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never by copying the list.
+A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never by copying the list. A TanStack Start workspace passes `framework: 'tanstack'`, which takes `mutations` as the write role in place of `actions`.
 
 ## Everywhere
 
