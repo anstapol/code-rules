@@ -1,6 +1,6 @@
 {
   "name": "@anstapol/playbook",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "description": "The playbook of my business projects: strict Biome and TypeScript config with grit rules, and the PostHog exception filter.",
   "license": "UNLICENSED",

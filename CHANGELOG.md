@@ -1,9 +1,9 @@
 # Changelog
 
-## v1.1.0
+## v2.0.0
 
 - Biome entry point `tanstack` for TanStack Start apps: `typescript` plus server functions placed by role. GET server functions live in a feature's `queries`, POST ones in its `mutations`, and none anywhere else. Helpers may not import `@tanstack/react-start/server`.
-- `mutations` joins the role files and folders. The lint rules keep each framework on its own write role: server actions in Next's `actions`, POST server functions in TanStack Start's `mutations`.
+- Breaking: `checkFeatures()` takes a required `profile`, the Biome entry point the workspace extends. Roles are `BASE_ROLES`, shared by every profile, plus `PROFILE_ROLES[profile]`: `actions` for `next-site` and `next-monorepo`, `mutations` for `tanstack`. `ROLE_FILES` and `ROLE_DIRS` are replaced by `BASE_ROLES`, `PROFILE_ROLES` and `rolesFor(profile)`.
 
 ## v1.0.0
 

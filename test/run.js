@@ -322,7 +322,7 @@ function checkConfigExports(consumer) {
     const presets = ['strict', 'base', 'nextjs', 'react-library'].map((name) =>
       import.meta.resolve('${PACKAGE}/tsconfig/' + name + '.json'));
     import('${PACKAGE}/conventions').then((m) => {
-      const ok = presets.length === 4 && m.formatViolations(m.checkRoot(['f/a/helpers.ts'], { dir: 'f', roleFiles: m.ROLE_FILES })) === '';
+      const ok = presets.length === 4 && m.formatViolations(m.checkRoot(['f/a/helpers.ts'], { dir: 'f', roleFiles: m.rolesFor('tanstack').files })) === '';
       process.exit(ok ? 0 : 1);
     });`;
   const result = run('node', ['--input-type=module', '-e', script], consumer);

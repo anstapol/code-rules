@@ -42,8 +42,8 @@ The paths below are the exact patterns the rules match. `features/**` matches a 
 | `components/` | `**/features/*/components/**`, `**/src/*/components/**` | Each file exports React components only: no exported constants, helpers or hooks. | `useComponentExportOnlyModules` |
 | `server.ts` | not restricted | Server code and writes. Imports the database client. In a shared package, `server.ts` and `index.ts` may re-export the domain's server and client-safe code. | |
 | `queries/`, `queries.ts` | not restricted | Reads. May import the database client. | |
-| `actions/`, `actions.ts` | not restricted | Next only. Server actions. May import the database client. | |
-| `mutations/`, `mutations.ts` | `**/features/**/mutations.ts`, `**/features/**/mutations/**`, `**/src/*/mutations.ts`, `**/src/*/mutations/**` | TanStack Start only. POST server functions (`createServerFn({ method: 'POST' })`). May import the database client. | `mutations-post-only` |
+| `actions/`, `actions.ts` | not restricted | `next-site` and `next-monorepo` only. Server actions. May import the database client. | |
+| `mutations/`, `mutations.ts` | `**/features/**/mutations.ts`, `**/features/**/mutations/**`, `**/src/*/mutations.ts`, `**/src/*/mutations/**` | `tanstack` only. POST server functions (`createServerFn({ method: 'POST' })`). May import the database client. | `mutations-post-only` |
 | `queries/`, `queries.ts` in `tanstack` | `**/features/**/queries.ts`, `**/features/**/queries/**`, `**/src/*/queries.ts`, `**/src/*/queries/**` | GET server functions and the query options pages use. No POST server function. | `queries-get-only` |
 | any other file in `tanstack` | everything outside `queries` and `mutations` | No `createServerFn(...)` call: every way to reach the server sits in `queries` or `mutations`. | `server-fn-in-queries-or-mutations` |
 
@@ -57,13 +57,21 @@ Biome checks what each file contains. `@anstapol/playbook/conventions` checks wh
 import { checkAppRoutes, checkFeatures, formatViolations } from '@anstapol/playbook/conventions';
 
 test('features follow the taxonomy', () => {
-  expect(formatViolations(checkFeatures({ dir: 'features' }))).toBe('');
+  expect(formatViolations(checkFeatures({ dir: 'features', profile: 'next-site' }))).toBe('');
 });
 
 test('app/ holds routes only', () => {
   expect(formatViolations(checkAppRoutes({ dir: 'app' }))).toBe('');
 });
 ```
+
+`profile` is the Biome entry point the workspace extends. The roles are `BASE_ROLES`, shared by every profile, plus what the profile adds for its framework:
+
+| Profile | Adds |
+| --- | --- |
+| `next-site`, `next-monorepo` | `actions` |
+| `tanstack` | `mutations` |
+| `typescript`, `expo-app` | nothing |
 
 A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never by copying the list.
 

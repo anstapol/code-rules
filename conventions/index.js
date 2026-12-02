@@ -5,36 +5,47 @@
 import { readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-// One file per role, always plural. A workspace adds its own through
-// `extraRoleFiles`.
-export const ROLE_FILES = [
-  'actions',
-  'constants',
-  'helpers',
-  'hooks',
-  'index',
-  'mutations',
-  'queries',
-  'schemas',
-  'server',
-  'tools',
-  'types',
-  'workflows'
-];
+// Roles every profile shares. One file per role, always plural; a role grown
+// too big for one file becomes a directory of the same name. `components` is
+// only ever a directory. A workspace adds its own through `extraRoleFiles`
+// and `extraRoleDirs`.
+export const BASE_ROLES = {
+  dirs: ['components', 'helpers', 'hooks', 'queries', 'schemas', 'tools', 'workflows'],
+  files: [
+    'constants',
+    'helpers',
+    'hooks',
+    'index',
+    'queries',
+    'schemas',
+    'server',
+    'tools',
+    'types',
+    'workflows'
+  ]
+};
 
-// A role grown too big for one file becomes a directory of the same name.
-// `components` is only ever a directory.
-export const ROLE_DIRS = [
-  'actions',
-  'components',
-  'helpers',
-  'hooks',
-  'mutations',
-  'queries',
-  'schemas',
-  'tools',
-  'workflows'
-];
+// What each Biome entry point adds: where its framework puts writes.
+export const PROFILE_ROLES = {
+  'expo-app': { dirs: [], files: [] },
+  'next-monorepo': { dirs: ['actions'], files: ['actions'] },
+  'next-site': { dirs: ['actions'], files: ['actions'] },
+  tanstack: { dirs: ['mutations'], files: ['mutations'] },
+  typescript: { dirs: [], files: [] }
+};
+
+export function rolesFor(profile) {
+  const extra = PROFILE_ROLES[profile];
+  if (!extra) {
+    throw new Error(
+      `Unknown profile "${profile}": use the Biome entry point, one of ${Object.keys(PROFILE_ROLES).join(', ')}`
+    );
+  }
+  return {
+    dirs: [...BASE_ROLES.dirs, ...extra.dirs].sort(),
+    files: [...BASE_ROLES.files, ...extra.files].sort()
+  };
+}
 
 // The filenames the Next.js App Router acts on.
 export const ROUTE_FILES = [
@@ -193,8 +204,10 @@ export function checkFeatures({
   extraRoleDirs = [],
   extraRoleFiles = [],
   infraFeatures = [],
-  nested = []
+  nested = [],
+  profile
 }) {
+  const roles = rolesFor(profile);
   const inner = nested.map((name) => `${dir}/${name}/`);
   const paths = walk(resolve(dir))
     .map((path) => `${dir}/${path}`)
@@ -202,8 +215,8 @@ export function checkFeatures({
   return checkRoot(paths, {
     dir,
     infraFeatures,
-    roleDirs: [...ROLE_DIRS, ...extraRoleDirs],
-    roleFiles: [...ROLE_FILES, ...extraRoleFiles]
+    roleDirs: [...roles.dirs, ...extraRoleDirs],
+    roleFiles: [...roles.files, ...extraRoleFiles]
   });
 }
 
