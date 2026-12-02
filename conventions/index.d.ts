@@ -16,8 +16,6 @@ export type CheckOptions = {
   dir: string;
   extraRoleDirs?: readonly string[];
   extraRoleFiles?: readonly string[];
-  // Where writes live: `actions` for Next (the default), `mutations` for TanStack Start.
-  framework?: 'next' | 'tanstack';
   infraFeatures?: readonly string[];
   // Feature directories that are features directories themselves, checked by their own call.
   nested?: readonly string[];

@@ -1,6 +1,6 @@
 # Features pattern
 
-Every entry point (`typescript`, `next-site`, `next-monorepo`, `expo-app`) enforces this structure. The rules live in `typescript.json`, and the framework layers only add bans that their stack needs.
+Every entry point (`typescript`, `next-site`, `next-monorepo`, `tanstack`, `expo-app`) enforces this structure. The rules live in `typescript.json`, and the framework layers only add bans that their stack needs.
 
 Code is grouped by domain. An app keeps each domain in `features/<domain>/`, whether it is a single Next.js site at the repo root (`next-site`) or an app in a monorepo. A workspace package that shares domains keeps them in `packages/<name>/src/<domain>/`. A domain has only the files and folders it needs.
 
@@ -65,7 +65,7 @@ test('app/ holds routes only', () => {
 });
 ```
 
-A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never by copying the list. A TanStack Start workspace passes `framework: 'tanstack'`, which takes `mutations` as the write role in place of `actions`.
+A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never by copying the list.
 
 ## Everywhere
 
