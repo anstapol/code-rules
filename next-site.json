@@ -552,6 +552,27 @@
     },
     {
       "includes": [
+        "**/*.{ts,tsx,js,jsx}",
+        "!**/*.config.{ts,mts,cts,js,mjs,cjs}",
+        "!**/scripts/**",
+        "!**/prisma/**",
+        "!**/emails/**",
+        "!**/email/templates/**",
+        "!**/*.{test,spec}.{ts,tsx}",
+        "!**/e2e/**",
+        "!**/test/**",
+        "!**/app/**/apple-icon.tsx",
+        "!**/app/**/icon.tsx",
+        "!**/app/**/manifest.ts",
+        "!**/app/**/opengraph-image.tsx",
+        "!**/app/**/twitter-image.tsx"
+      ],
+      "plugins": [
+        "./node_modules/@anstapol/playbook/rules/token-only-colours.grit"
+      ]
+    },
+    {
+      "includes": [
         "**",
         "!**/env.ts",
         "!**/keys.ts",

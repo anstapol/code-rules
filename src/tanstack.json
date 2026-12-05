@@ -84,6 +84,22 @@
       "plugins": [
         "./node_modules/@anstapol/playbook/rules/mutations-post-only.grit"
       ]
+    },
+    {
+      "includes": [
+        "**/*.{ts,tsx,js,jsx}",
+        "!**/*.config.{ts,mts,cts,js,mjs,cjs}",
+        "!**/scripts/**",
+        "!**/prisma/**",
+        "!**/emails/**",
+        "!**/email/templates/**",
+        "!**/*.{test,spec}.{ts,tsx}",
+        "!**/e2e/**",
+        "!**/test/**"
+      ],
+      "plugins": [
+        "./node_modules/@anstapol/playbook/rules/token-only-colours.grit"
+      ]
     }
   ]
 }

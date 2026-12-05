@@ -2,6 +2,8 @@
 
 Shared config for my TypeScript projects: Biome config, grit rules, `tsconfig` presets, the feature taxonomy check and a PostHog exception filter ([docs/posthog.md](docs/posthog.md)).
 
+The web entry points also keep UI code on theme tokens, so each project restyles the shared components by redefining CSS variables ([docs/token-only-colours.md](docs/token-only-colours.md)).
+
 Every entry point enforces the same project structure, the [features pattern](docs/features-pattern.md). Beyond it, the rules are those of one reference Next.js monorepo that passes them with zero diagnostics.
 
 The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the project installs it.
@@ -11,9 +13,9 @@ The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the p
 | Export | File | What it is |
 | --- | --- | --- |
 | `@anstapol/playbook/typescript` | `typescript.json` | The shared base for any TypeScript project: formatter, assist, the recommended rules plus a named set, and the features pattern. Safe for a plain React app with no Next.js and no React Native. |
-| `@anstapol/playbook/next-site` | `next-site.json` | `typescript` plus Next.js for one app at the repo root: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, Tailwind class sorting. |
-| `@anstapol/playbook/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting. |
-| `@anstapol/playbook/tanstack` | `tanstack.json` | `typescript` plus TanStack Start, for an admin or a site: GET server functions only in `queries`, POST only in `mutations`, none elsewhere, no request I/O in helpers. In a monorepo, the app extends it from its own nested `biome.json`. |
+| `@anstapol/playbook/next-site` | `next-site.json` | `typescript` plus Next.js for one app at the repo root: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, Tailwind class sorting, theme tokens only. |
+| `@anstapol/playbook/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting, theme tokens only. |
+| `@anstapol/playbook/tanstack` | `tanstack.json` | `typescript` plus TanStack Start, for an admin or a site: GET server functions only in `queries`, POST only in `mutations`, none elsewhere, no request I/O in helpers, theme tokens only. In a monorepo, the app extends it from its own nested `biome.json`. |
 | `@anstapol/playbook/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
 | `@anstapol/playbook/tsconfig/strict.json` | `tsconfig/strict.json` | Every type-checking rule: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `isolatedModules`, `moduleDetection: force`. Extend it alone only next to a framework base such as `expo/tsconfig.base`. |
 | `@anstapol/playbook/tsconfig/base.json` | `tsconfig/base.json` | `strict` plus the environment: ES2022, ESNext modules, bundler resolution, DOM and Node types. |
@@ -63,6 +65,17 @@ A project extends one Biome entry point. `next-site`, `next-monorepo`, `tanstack
 
 `next-site` and `next-monorepo` read the environment through the `no-private-process-env` grit rule: outside `env.ts`, `keys.ts`, config files, `prisma/`, scripts and tests (and `next-config.ts` in `next-monorepo`), only `process.env.NEXT_PUBLIC_*` and `process.env.NEXT_RUNTIME` may be read directly.
 
+### Theme tokens only
+
+`tanstack`, `next-site` and `next-monorepo` run the `token-only-colours` grit rule on `.ts`, `.tsx`, `.js` and `.jsx` files. It reports a Tailwind palette colour (`bg-red-500`, `text-white`, `hover:border-zinc-200/50`), a literal colour in an arbitrary value (`bg-[#171717]`, `text-[rgb(23_23_23)]`), and a hex or colour function in a colour property or SVG paint prop (`style={{ color: '#fff' }}`, `fill="#000"`). Token utilities such as `bg-primary`, `text-primary-foreground` and `bg-destructive/10` pass, and so do `transparent`, `currentColor`, `inherit` and `var(--token)`. CSS files are out of scope: that is where the tokens are defined. `expo-app` does not run it, since React Native defines its tokens in TypeScript.
+
+```tsx
+<div className="bg-white text-zinc-900" />           // reported
+<div className="bg-background text-foreground" />    // passes
+```
+
+It skips tests, config files, scripts, `prisma/` and email templates (`**/emails/**`, `**/email/templates/**`), and in Next the metadata image routes and `app/**/manifest.ts`. A brand logo or a fixed chart series keeps its colour with `// biome-ignore lint/plugin/token-only-colours: <reason>`. [docs/token-only-colours.md](docs/token-only-colours.md) lists every pattern, what the rule cannot see, and the escape.
+
 ## Formatter and assist
 
 All entry points format the same way: 2 spaces, LF, 100 columns, single quotes in JS and double in JSX, semicolons, no trailing commas, one JSX attribute per line. Assist sorts imports, object and JSON keys and JSX attributes, and `biome check` reports anything unsorted. `next-site` and `next-monorepo` also sort Tailwind classes.
@@ -104,7 +117,7 @@ It holds every type-checking rule (see the entry points table) and sets no `targ
 Add it as a git dependency pinned to a tag, next to Biome:
 
 ```bash
-pnpm add -D @biomejs/biome@2.6.8 "@anstapol/playbook@github:anstapol/playbook#v1.0.0"
+pnpm add -D @biomejs/biome@2.6.8 "@anstapol/playbook@github:anstapol/playbook#v3.0.0"
 ```
 
 Use `dependencies` instead of `-D` if the app imports `/posthog`.
@@ -192,7 +205,8 @@ pnpm test
 - `next-site` has the same rules as `next-monorepo` and no workspace paths;
 - a helper that imports the database client is reported under every entry point;
 - a metadata image route that re-exports its sibling passes under `next-site` and `next-monorepo`, and any other re-export in `app/` is still reported;
-- each grit rule's fail fixture reports its message and its pass fixture lints clean under every entry point that ships the rule;
+- each grit rule's fail fixture reports every message the rule has and its pass fixture lints clean under every entry point that ships the rule;
+- every line of the `token-only-colours` fail fixture that holds a string reports, so each pattern is covered, not just one;
 - `/posthog`, `/conventions` and the `tsconfig` presets resolve.
 
 It needs `git` and `pnpm` on the path.

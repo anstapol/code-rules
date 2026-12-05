@@ -29,13 +29,14 @@ const TYPESCRIPT_RULES = [
 ];
 const ENTRIES = {
   'expo-app': [...TYPESCRIPT_RULES, 'lucide-by-path', 'pressable-role'],
-  'next-monorepo': [...TYPESCRIPT_RULES, 'no-private-process-env'],
-  'next-site': [...TYPESCRIPT_RULES, 'no-private-process-env'],
+  'next-monorepo': [...TYPESCRIPT_RULES, 'no-private-process-env', 'token-only-colours'],
+  'next-site': [...TYPESCRIPT_RULES, 'no-private-process-env', 'token-only-colours'],
   tanstack: [
     ...TYPESCRIPT_RULES,
     'mutations-post-only',
     'queries-get-only',
-    'server-fn-in-queries-or-mutations'
+    'server-fn-in-queries-or-mutations',
+    'token-only-colours'
   ],
   typescript: TYPESCRIPT_RULES
 };
@@ -333,16 +334,45 @@ function checkRule(consumer, entry, rule) {
   const expected = messages(rule);
   for (const kind of ['fail', 'pass']) {
     const { files, output, status } = lintCase(consumer, join(cases, rule, kind));
-    const fired = expected.some((message) => output.includes(message));
+    const fired = expected.every((message) => output.includes(message));
     const ok = kind === 'fail' ? fired : status === 0 && !output.includes('::');
     report(ok, `${entry} ${rule} ${kind} (${files.join(', ')})`, output);
   }
+}
+
+// Every line of the token-only-colours fail fixture that holds a string holds
+// a literal colour, so each of those lines must report, not just one of them.
+function checkEveryColourReported(consumer, entry) {
+  const rule = 'token-only-colours';
+  const fixture = join(cases, rule, 'fail');
+  const expected = messages(rule);
+  const { files, output } = lintCase(consumer, fixture);
+  const reported = new Set(
+    output
+      .split('\n')
+      .filter((line) => expected.some((message) => line.endsWith(`::${message}`)))
+      .map((line) => {
+        const [, file, row] = line.match(/file=([^,]+),line=(\d+)/);
+        return `${relative(consumer, file)}:${row}`;
+      })
+  );
+  const missed = files.flatMap((file) =>
+    readFileSync(join(fixture, file), 'utf8')
+      .split('\n')
+      .map((text, index) => ({ at: `${file}:${index + 1}`, text }))
+      .filter(({ at, text }) => /['"`]/.test(text) && !reported.has(at))
+      .map(({ at, text }) => `${at} ${text.trim()}`)
+  );
+  report(missed.length === 0, `${entry} ${rule} reports every literal colour`, missed.join('\n'));
 }
 
 for (const [entry, rules] of Object.entries(ENTRIES)) {
   useEntry(consumer, entry);
   for (const rule of rules) {
     checkRule(consumer, entry, rule);
+  }
+  if (rules.includes('token-only-colours')) {
+    checkEveryColourReported(consumer, entry);
   }
 }
 

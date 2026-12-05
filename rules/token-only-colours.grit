@@ -1,0 +1,51 @@
+language js
+
+// Only theme tokens, so a project restyles every component by redefining its
+// CSS variables. A grit regex matches a node's whole text, quotes included, so
+// the class patterns open and close with [\s\S]* to find one class in a list.
+// Palette: Tailwind v4's named colours. Utilities: every one that takes a colour.
+or {
+  or { JsStringLiteralExpression(), JsxString(), JsTemplateChunkElement() } as $classes where {
+    $classes <: r"[\s\S]*(?:^|[\s'\"`:!])-?(?:bg|text|border|border-[xytrblse]|outline|ring|ring-offset|inset-ring|shadow|inset-shadow|drop-shadow|text-shadow|divide|placeholder|caret|accent|fill|stroke|decoration|from|via|to)-(?:(?:slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)|white|black)(?:/[\w.%\[\]()-]+)?!?(?:[\s'\"`]|$)[\s\S]*",
+    register_diagnostic(span=$classes, message="Use a theme token such as bg-primary or text-muted-foreground, not a Tailwind palette colour, white or black. Only tokens follow the project's theme.")
+  },
+  or { JsStringLiteralExpression(), JsxString(), JsTemplateChunkElement() } as $arbitrary where {
+    $arbitrary <: r"[\s\S]*(?:^|[\s'\"`:!-])\[(?:(?:[^\]\s'\"`]*?[^\]\s'\"`(a-zA-Z0-9-])?#[0-9a-fA-F]{3,8}[^0-9a-zA-Z]|(?:[^\]\s'\"`]*?[^a-zA-Z0-9\]\s'\"`-])?(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\()[\s\S]*",
+    register_diagnostic(span=$arbitrary, message="Use a theme token or var(--token) in the class, not a literal colour. Only tokens follow the project's theme.")
+  },
+  // A colour property in any object: a style prop, StyleSheet.create, a chart
+  // config. Named colours count only inside style={...}, where they cannot be
+  // a variant name.
+  JsPropertyObjectMember(name=$key, value=$value) where {
+    $key <: r"['\"]?(?:(?:background|border|outline|box-?[sS]hadow|text-?[sS]hadow|text-?[dD]ecoration|fill|stroke)[\w-]*|[\w-]*[cC]olor)['\"]?",
+    or {
+      $value <: contains or { JsStringLiteralExpression(), JsTemplateChunkElement() } as $literal where {
+        $literal <: r"(?:(?:[\s\S]*?[^a-zA-Z0-9(-])?#[0-9a-fA-F]{3,8}\b|(?:[\s\S]*?[^a-zA-Z0-9-])?(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\()[\s\S]*"
+      },
+      and {
+        $value <: contains JsStringLiteralExpression() as $literal where { $literal <: r"['\"](?i:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)['\"]" },
+        $value <: within JsxAttribute() as $style where { $style <: r"style=[\s\S]*" }
+      }
+    },
+    register_diagnostic(span=$literal, message="Use var(--token), currentColor or a theme token class, not a literal colour. Only tokens follow the project's theme.")
+  },
+  // SVG paint props, and color on an icon. Named colours count only on the
+  // SVG props, since a component's color prop often takes a variant name.
+  JsxAttribute(name=$name, initializer=$initializer) where {
+    or {
+      and {
+        $name <: r"fill|stroke|color|stopColor|floodColor|lightingColor",
+        $initializer <: contains or { JsxString(), JsStringLiteralExpression(), JsTemplateChunkElement() } as $literal where {
+          $literal <: r"(?:(?:[\s\S]*?[^a-zA-Z0-9(-])?#[0-9a-fA-F]{3,8}\b|(?:[\s\S]*?[^a-zA-Z0-9-])?(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\()[\s\S]*"
+        }
+      },
+      and {
+        $name <: r"fill|stroke|stopColor|floodColor|lightingColor",
+        $initializer <: contains or { JsxString(), JsStringLiteralExpression() } as $literal where {
+          $literal <: r"['\"](?i:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)['\"]"
+        }
+      }
+    },
+    register_diagnostic(span=$literal, message="Use var(--token) or currentColor, not a literal colour. Only tokens follow the project's theme.")
+  }
+}

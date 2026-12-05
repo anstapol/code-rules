@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.0.0
+
+- Breaking: `tanstack`, `next-site` and `next-monorepo` run the `token-only-colours` grit rule. UI code names colours through theme tokens only: a Tailwind palette class (`bg-red-500`, `text-white`, `bg-black/10`), a literal colour in an arbitrary value (`bg-[#171717]`) and a hex or colour function in a colour property or SVG prop (`style={{ color: '#fff' }}`, `fill="#000"`) are reported. Tests, config files, scripts, `prisma/`, email templates and, in Next, metadata image routes and `manifest.ts` are skipped. Before updating, run `biome check` against the branch, replace each colour with a token, and suppress the rare legitimate one (brand mark, fixed chart series) with `// biome-ignore lint/plugin/token-only-colours: <reason>`. See [docs/token-only-colours.md](docs/token-only-colours.md).
+- A grit rule's fail fixture must now report every message the rule has, not just one.
+
 ## v2.0.0
 
 - Biome entry point `tanstack` for TanStack Start apps: `typescript` plus server functions placed by role. GET server functions live in a feature's `queries`, POST ones in its `mutations`, and none anywhere else. Helpers may not import `@tanstack/react-start/server`.
